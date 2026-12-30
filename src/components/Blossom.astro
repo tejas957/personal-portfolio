@@ -1,0 +1,60 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<button type="button" class="sprig" aria-label="Pause blossom animation">
+  <img alt="" width="560" height="490" src={base + 'blossom.webp'} />
+  <video muted playsinline preload="none" aria-hidden="true" width="560" height="490"
+         data-src={base + 'blossom.mp4'}></video>
+</button>
+<style>
+  .sprig {
+    position:absolute; right:0; top:19%; width:36%; mix-blend-mode:screen;
+    mask-image:linear-gradient(to left, transparent, black 10%);
+  }
+  .sprig video {position:absolute;inset:0;opacity:0}
+  .sprig.ready video {opacity:1}
+  .sprig.ready img {opacity:0}
+  .sprig:focus-visible {outline-offset:-4px}
+  @media(max-width:767px){
+    .sprig {top:2px;width:min(32%,133px)}
+  }
+  @media(max-width:359px){
+    .sprig {width:28%}
+  }
+</style>
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.sprig')!;
+  const video = button.querySelector('video')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const label = (paused: boolean) => button.setAttribute('aria-label',
+    paused ? 'Play blossom animation' : 'Pause blossom animation');
+  function play() {
+    if (!video.hasAttribute('src')) video.src = video.dataset.src!;
+    video.muted = true;
+    video.play().catch(() => label(true));
+  }
+  function preference() {
+    if (reduced.matches) {
+      video.pause();
+      button.classList.remove('ready');
+      label(true);
+    } else play();
+  }
+  video.addEventListener('playing', () => {
+    button.classList.add('ready');
+    label(false);
+  });
+  video.addEventListener('pause', () => label(true));
+  video.addEventListener('ended', () => {
+    // Frame 86 begins the six-second breeze. The buds open only once.
+    video.currentTime = 85 / 12;
+    play();
+  });
+  video.addEventListener('error', () => {
+    button.classList.remove('ready');
+    button.disabled = true;
+  });
+  button.addEventListener('click', () => video.paused ? play() : video.pause());
+  reduced.addEventListener('change', preference);
+  preference();
+</script>

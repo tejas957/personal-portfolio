@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#12141C',
+        ink: '#000000',
         panel: '#191C27',
         line: '#2A2E3D',
         paper: '#EDEDF2',
@@ -21,3 +21,4 @@ export default {
   },
   plugins: [],
 };
+
